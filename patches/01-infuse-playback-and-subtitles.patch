@@ -973,7 +973,7 @@ index 7cdd2e3e2..1ac569aa4 100644
                      settings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL) {
                      SettingsGroupDivider(isTablet = isTablet)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamCard.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamCard.kt
-index 1f6d33af1..2dd5a163a 100644
+index b5355a52b..f9d595e01 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamCard.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamCard.kt
 @@ -148,6 +148,12 @@ internal fun StreamCard(
@@ -990,7 +990,7 @@ index 1f6d33af1..2dd5a163a 100644
                      Spacer(modifier = Modifier.width(8.dp))
                      CurrentStreamBadge(label = currentLabel)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt
-index 9627d49da..130a85883 100644
+index 92dc848b3..7d278e915 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt
 @@ -800,7 +800,17 @@ internal fun StreamList(
