@@ -1,5 +1,5 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppIntroContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppIntroContent.kt
-index 04cbd2128..787baa304 100644
+index 345abc2be..80fa46c67 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppIntroContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppIntroContent.kt
 @@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
@@ -10,7 +10,7 @@ index 04cbd2128..787baa304 100644
  import com.nuvio.app.core.ui.nuvio
  import com.nuvio.app.features.settings.AppBrandWordmark
  import com.nuvio.app.features.settings.AppIconRepository
-@@ -81,16 +82,22 @@ internal fun AppIntroContent(
+@@ -82,16 +83,22 @@ internal fun AppIntroContent(
          )
      }
  
@@ -20,9 +20,9 @@ index 04cbd2128..787baa304 100644
      Box(
          modifier = modifier
              .fillMaxSize()
--            .background(MaterialTheme.nuvio.colors.background),
+-            .background(LaunchBackgroundColor),
 +            .background(
-+                if (forkIntroStyle == com.nuvio.app.features.home.ForkStyle.CUSTOM) MaterialTheme.nuvio.colors.background
++                if (forkIntroStyle == com.nuvio.app.features.home.ForkStyle.CUSTOM) LaunchBackgroundColor
 +                else forkIntroColors.background,
 +            ),
          contentAlignment = Alignment.Center,
@@ -36,7 +36,7 @@ index 04cbd2128..787baa304 100644
                  .graphicsLayer {
                      alpha = glowAlpha.value
                      translationX = cos(driftAngle) * driftRadiusPx
-@@ -99,23 +106,57 @@ internal fun AppIntroContent(
+@@ -100,23 +107,57 @@ internal fun AppIntroContent(
                  .background(
                      brush = Brush.radialGradient(
                          colorStops = arrayOf(
