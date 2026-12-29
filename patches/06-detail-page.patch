@@ -195,7 +195,7 @@ index ff0f0f9aa..f9f3bf282 100644
                          fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
                          showHeader = showHeader,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
-index e392aa155..2b39297dc 100644
+index e392aa155..0ad9af135 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
 @@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.Shuffle
@@ -276,7 +276,7 @@ index e392aa155..2b39297dc 100644
 +    val isOn = alerts.isEnabled && if (inLibrary) key !in muted else key in extra
 +    return DetailSecondaryAction(
 +        label = if (isOn) "Alerts On" else "Alerts Off",
-+        icon = if (isOn) Icons.Default.Notifications else Icons.Default.NotificationsOff,
++        icon = rememberVectorPainter(if (isOn) Icons.Default.Notifications else Icons.Default.NotificationsOff),
 +        isActive = isOn,
 +        onClick = {
 +            val turnOn = !isOn
@@ -337,11 +337,11 @@ index e392aa155..2b39297dc 100644
 +            ForkTitleFeedback.NOT_INTERESTED -> "Not for Me"
 +            else -> "Rate"
 +        },
-+        icon = when (value) {
++        icon = rememberVectorPainter(when (value) {
 +            ForkTitleFeedback.LIKED -> Icons.Rounded.ThumbUp
 +            ForkTitleFeedback.NOT_INTERESTED -> Icons.Rounded.ThumbDown
 +            else -> Icons.Outlined.ThumbUpOutline
-+        },
++        }),
 +        isActive = value != null,
 +        onClick = { showChoices = true },
 +    )
