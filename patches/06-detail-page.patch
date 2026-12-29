@@ -195,19 +195,19 @@ index ff0f0f9aa..f9f3bf282 100644
                          fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
                          showHeader = showHeader,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
-index 22049b9ab..88ed38631 100644
+index e392aa155..2b39297dc 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailActionButtons.kt
-@@ -25,6 +25,8 @@ import androidx.compose.material.icons.Icons
- import androidx.compose.material.icons.filled.Add
- import androidx.compose.material.icons.filled.MoreHoriz
- import androidx.compose.material.icons.filled.Shuffle
+@@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.Shuffle
+ import androidx.compose.material.icons.filled.Stop
+ import androidx.compose.material.icons.filled.Visibility
+ import androidx.compose.material.icons.filled.VisibilityOff
 +import androidx.compose.material.icons.filled.Notifications
 +import androidx.compose.material.icons.filled.NotificationsOff
  import androidx.compose.material3.Icon
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.Surface
-@@ -79,6 +81,13 @@ import nuvio.composeapp.generated.resources.sidebar_library
+@@ -78,6 +80,13 @@ import nuvio.composeapp.generated.resources.sidebar_library
  import nuvio.composeapp.generated.resources.streams_open_external_player
  import org.jetbrains.compose.resources.stringResource
  import com.nuvio.app.core.ui.glass.ambientLiquidGlass
@@ -221,7 +221,7 @@ index 22049b9ab..88ed38631 100644
  import com.nuvio.app.core.ui.glass.isAmbientLiquidGlassActive
  
  data class DetailSecondaryAction(
-@@ -372,6 +381,7 @@ fun DetailActions(
+@@ -370,6 +379,7 @@ fun DetailActions(
      iconActionRow: Boolean = false,
      userRating: Int? = null,
      onRateClick: (() -> Unit)? = null,
@@ -229,7 +229,7 @@ index 22049b9ab..88ed38631 100644
  ) {
      val actionSet = detailActionSet(
          isSaved = isSaved,
-@@ -388,7 +398,13 @@ fun DetailActions(
+@@ -386,7 +396,13 @@ fun DetailActions(
      val shuffleAction = actionSet.shuffle
      val watchedAction = actionSet.watched
      val saveAction = actionSet.save
@@ -244,7 +244,7 @@ index 22049b9ab..88ed38631 100644
      DetailActionButtons(
          playLabel = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
          playEnabled = playEnabled,
-@@ -399,6 +415,8 @@ fun DetailActions(
+@@ -397,6 +413,8 @@ fun DetailActions(
              if (!shuffleEnabled) shuffleAction?.let(::add)
              add(watchedAction)
              add(saveAction)
@@ -253,7 +253,7 @@ index 22049b9ab..88ed38631 100644
          },
          isTablet = isTablet,
          onPlayClick = onPlayClick,
-@@ -409,6 +427,96 @@ fun DetailActions(
+@@ -407,6 +425,96 @@ fun DetailActions(
      )
  }
  
@@ -350,7 +350,7 @@ index 22049b9ab..88ed38631 100644
  private class DetailActionSet(
      val shuffle: DetailSecondaryAction?,
      val watched: DetailSecondaryAction,
-@@ -725,6 +833,8 @@ private fun PlayButton(
+@@ -709,6 +817,8 @@ private fun PlayButton(
      onPlayLongClick: (() -> Unit)?,
      modifier: Modifier = Modifier,
  ) {
@@ -359,7 +359,7 @@ index 22049b9ab..88ed38631 100644
          Surface(
              modifier = modifier
                  .height(buttonHeight)
-@@ -732,14 +842,22 @@ private fun PlayButton(
+@@ -716,14 +826,22 @@ private fun PlayButton(
                      if (playEnabled) {
                          Modifier
                              .clip(playShape)
