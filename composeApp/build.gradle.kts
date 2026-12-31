@@ -44,6 +44,25 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val tmdbApiKey: Property<String>
 
+    @get:Input
+    abstract val autoLoginRefreshToken: Property<String>
+
+    @get:Input
+    abstract val autoLoginAccessToken: Property<String>
+
+    @get:Input
+    abstract val autoLoginEmail: Property<String>
+
+    @get:Input
+    abstract val autoLoginPassword: Property<String>
+
+    private fun String.escapeKotlinLiteral(): String =
+        replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
+            .replace("\r", "\\r")
+            .replace("\n", "\\n")
+
     @TaskAction
     fun generate() {
         val props = Properties()
@@ -60,6 +79,24 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |    const val URL = "${supabaseUrl.get()}"
                 |    const val ANON_KEY = "${supabaseAnonKey.get()}"
                 |    const val FALLBACK_URL = "${supabaseFallbackUrl.get()}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        // Fork: Optional personal-build auto-login values injected from CI secrets via local.properties.
+        // Never committed to source control and never logged.
+        outDir.resolve("com/nuvio/app/core/auth").apply {
+            mkdirs()
+            resolve("AutoLoginConfig.kt").writeText(
+                """
+                |package com.nuvio.app.core.auth
+                |
+                |object AutoLoginConfig {
+                |    const val REFRESH_TOKEN = "${autoLoginRefreshToken.get().escapeKotlinLiteral()}"
+                |    const val ACCESS_TOKEN = "${autoLoginAccessToken.get().escapeKotlinLiteral()}"
+                |    const val EMAIL = "${autoLoginEmail.get().escapeKotlinLiteral()}"
+                |    const val PASSWORD = "${autoLoginPassword.get().escapeKotlinLiteral()}"
                 |}
                 """.trimMargin()
             )
@@ -323,6 +360,10 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
+    autoLoginRefreshToken.set(runtimeConfigValue("NUVIO_AUTO_LOGIN_REFRESH_TOKEN"))
+    autoLoginAccessToken.set(runtimeConfigValue("NUVIO_AUTO_LOGIN_ACCESS_TOKEN"))
+    autoLoginEmail.set(runtimeConfigValue("NUVIO_AUTO_LOGIN_EMAIL"))
+    autoLoginPassword.set(runtimeConfigValue("NUVIO_AUTO_LOGIN_PASSWORD"))
     sentryEnvironment.set(
         when {
             requestedGradleTasks.any { "benchmark" in it } -> "benchmark"

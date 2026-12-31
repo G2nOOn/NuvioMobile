@@ -1402,8 +1402,15 @@ private class NuvioLibmpvView(
         val positionMs = mpv.getPropertyDouble("time-pos").toMillis()
         val cachePositionMs = mpv.getPropertyDouble("demuxer-cache-time").toMillis()
         val isCacheBuffering = cacheBufferingState != null && cacheBufferingState in 0 until 100
+        val isBuffering = pausedForCache || (!paused && !ended && isCacheBuffering)
         val isLoading = pausedForCache ||
             (!paused && !ended && (seeking || isCacheBuffering || (idle && durationMs <= 0L)))
+        val videoBitrateBps = (
+            mpv.getPropertyDouble("video-bitrate")
+                ?.takeIf { it.isFinite() && it > 0.0 }
+                ?: mpv.getPropertyDouble("demux-bitrate")
+                    ?.takeIf { it.isFinite() && it > 0.0 }
+            )?.toLong() ?: 0L
         val videoWidth = mpv.getPropertyInt("video-out-params/dw")
             ?: mpv.getPropertyInt("video-params/dw")
             ?: 0
@@ -1420,6 +1427,13 @@ private class NuvioLibmpvView(
             playbackSpeed = (mpv.getPropertyDouble("speed") ?: 1.0).toFloat(),
             videoWidth = videoWidth,
             videoHeight = videoHeight,
+            bitrateBps = videoBitrateBps,
+            isBuffering = isBuffering,
+            bufferPercent = if (cacheBufferingState != null && cacheBufferingState in 0 until 100) {
+                cacheBufferingState
+            } else {
+                -1
+            },
         )
     }
 
@@ -1742,8 +1756,14 @@ private const val MPV_SUBTITLE_OUTLINE_SIZE_SCALE = 1.5
 
 private fun ExoPlayer.snapshot(): PlayerPlaybackSnapshot {
     val (videoWidth, videoHeight) = videoDimensions()
+    val videoBitrateBps = videoFormat?.let { format ->
+        format.bitrate.takeIf { it != Format.NO_VALUE && it > 0 }
+            ?: format.averageBitrate.takeIf { it != Format.NO_VALUE && it > 0 }
+            ?: format.peakBitrate.takeIf { it != Format.NO_VALUE && it > 0 }
+    }?.toLong() ?: audioFormat?.bitrate?.takeIf { it != Format.NO_VALUE && it > 0 }?.toLong() ?: 0L
+    val isBuffering = playbackState == Player.STATE_BUFFERING
     return PlayerPlaybackSnapshot(
-        isLoading = playbackState == Player.STATE_IDLE || playbackState == Player.STATE_BUFFERING,
+        isLoading = playbackState == Player.STATE_IDLE || isBuffering,
         isPlaying = isPlaying,
         isEnded = playbackState == Player.STATE_ENDED,
         durationMs = duration.coerceAtLeast(0L),
@@ -1752,6 +1772,9 @@ private fun ExoPlayer.snapshot(): PlayerPlaybackSnapshot {
         playbackSpeed = playbackParameters.speed,
         videoWidth = videoWidth,
         videoHeight = videoHeight,
+        bitrateBps = videoBitrateBps,
+        isBuffering = isBuffering,
+        bufferPercent = -1,
     )
 }
 

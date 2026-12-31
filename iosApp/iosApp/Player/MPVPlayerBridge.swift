@@ -187,6 +187,9 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
 
     // State - refreshes position from mpv on each call (polled from Kotlin every 250ms)
     func getIsLoading() -> Bool { playerVC?.refreshPlaybackState(); return playerVC?.isPlayerLoading ?? true }
+    func getIsBuffering() -> Bool { return playerVC?.isPlayerBuffering ?? false }
+    func getBufferPercent() -> Int32 { return Int32(playerVC?.bufferPercent ?? -1) }
+    func getVideoBitrateBps() -> Int64 { return playerVC?.videoBitrateBps ?? 0 }
     func getIsPlaying() -> Bool { return playerVC?.isPlayerPlaying ?? false }
     func getIsEnded() -> Bool { return playerVC?.isPlayerEnded ?? false }
     func getDurationMs() -> Int64 { return playerVC?.durationMs ?? 0 }
@@ -279,6 +282,9 @@ final class MPVPlayerViewController: UIViewController {
 
     // State (polled from Kotlin every 250ms)
     var isPlayerLoading: Bool = true
+    var isPlayerBuffering: Bool = false
+    var bufferPercent: Int = -1
+    var videoBitrateBps: Int64 = 0
     var isPlayerPlaying: Bool = false
     var isPlayerEnded: Bool = false
     var durationMs: Int64 = 0
@@ -512,6 +518,7 @@ final class MPVPlayerViewController: UIViewController {
         // Observe properties
         mpv_observe_property(mpv, 0, "pause", MPV_FORMAT_FLAG)
         mpv_observe_property(mpv, 0, "paused-for-cache", MPV_FORMAT_FLAG)
+        mpv_observe_property(mpv, 0, "cache-buffering-state", MPV_FORMAT_INT64)
         mpv_observe_property(mpv, 0, "core-idle", MPV_FORMAT_FLAG)
         mpv_observe_property(mpv, 0, "eof-reached", MPV_FORMAT_FLAG)
         mpv_observe_property(mpv, 0, "seeking", MPV_FORMAT_FLAG)
@@ -927,8 +934,15 @@ final class MPVPlayerViewController: UIViewController {
         let idle = getFlag("core-idle")
         let seeking = getFlag("seeking")
         let bufferingCache = getFlag("paused-for-cache")
+        let cacheBufferingState = getOptionalInt("cache-buffering-state")
+        let isCacheBuffering = (cacheBufferingState.map { $0 >= 0 && $0 < 100 }) ?? false
+        let videoBitrate = getDouble("video-bitrate")
+        let demuxBitrate = videoBitrate > 0 ? videoBitrate : getDouble("demux-bitrate")
 
-        isPlayerLoading = (idle && !paused && !eofReached) || seeking || bufferingCache
+        isPlayerBuffering = bufferingCache || (!paused && !eofReached && isCacheBuffering)
+        bufferPercent = isCacheBuffering ? (cacheBufferingState ?? -1) : -1
+        videoBitrateBps = (demuxBitrate.isFinite && demuxBitrate > 0) ? Int64(demuxBitrate) : 0
+        isPlayerLoading = (idle && !paused && !eofReached) || seeking || bufferingCache || isCacheBuffering
         isPlayerPlaying = !paused && !idle && !eofReached
         isPlayerEnded = eofReached
         durationMs = Int64(duration * 1000)
@@ -1278,6 +1292,13 @@ final class MPVPlayerViewController: UIViewController {
         var data = Int64()
         mpv_get_property(mpv, name, MPV_FORMAT_INT64, &data)
         return Int(data)
+    }
+
+    private func getOptionalInt(_ name: String) -> Int? {
+        guard mpv != nil else { return nil }
+        var data = Int64()
+        let status = mpv_get_property(mpv, name, MPV_FORMAT_INT64, &data)
+        return status >= 0 ? Int(data) : nil
     }
 
     private func logCurrentAudioOutput() {

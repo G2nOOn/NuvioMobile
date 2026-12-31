@@ -76,6 +76,9 @@ interface NuvioPlayerBridge {
         stripSdh: Boolean,
     )
     fun getIsLoading(): Boolean
+    fun getIsBuffering(): Boolean
+    fun getBufferPercent(): Int
+    fun getVideoBitrateBps(): Long
     fun getIsPlaying(): Boolean
     fun getIsEnded(): Boolean
     fun getDurationMs(): Long

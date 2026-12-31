@@ -416,15 +416,25 @@ jobs:
           MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID || 'ESQBBlL7gpsyGj4a0rp5iInnxlVF7FvKE3BRPBdc' }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          # Optional personal-build auto-login secrets (prefer NUVIO_AUTO_LOGIN_REFRESH_TOKEN over password).
+          # Never printed to logs and never committed to the repository.
+          NUVIO_AUTO_LOGIN_REFRESH_TOKEN: ${{ secrets.NUVIO_AUTO_LOGIN_REFRESH_TOKEN }}
+          NUVIO_AUTO_LOGIN_ACCESS_TOKEN: ${{ secrets.NUVIO_AUTO_LOGIN_ACCESS_TOKEN }}
+          NUVIO_AUTO_LOGIN_EMAIL: ${{ secrets.NUVIO_AUTO_LOGIN_EMAIL }}
+          NUVIO_AUTO_LOGIN_PASSWORD: ${{ secrets.NUVIO_AUTO_LOGIN_PASSWORD }}
         run: |
           : > src/local.properties
+          chmod 600 src/local.properties
           for key in NUVIO_SUPABASE_URL NUVIO_SUPABASE_FALLBACK_URL NUVIO_SUPABASE_ANON_KEY \
                      IMDB_RATINGS_API_BASE_URL IMDB_TAPFRAME_API_BASE_URL INTRODB_API_URL \
                      TMDB_API_KEY SIMKL_CLIENT_ID MDBLIST_CLIENT_ID \
-                     TRAKT_CLIENT_ID TRAKT_CLIENT_SECRET; do
+                     TRAKT_CLIENT_ID TRAKT_CLIENT_SECRET \
+                     NUVIO_AUTO_LOGIN_REFRESH_TOKEN NUVIO_AUTO_LOGIN_ACCESS_TOKEN \
+                     NUVIO_AUTO_LOGIN_EMAIL NUVIO_AUTO_LOGIN_PASSWORD; do
             value="${!key}"
             if [[ -n "${value}" ]]; then
-              printf '%s=%s\n' "${key}" "${value}" >> src/local.properties
+              escaped_value="${value//\\/\\\\}"
+              printf '%s=%s\n' "${key}" "${escaped_value}" >> src/local.properties
               echo "Set ${key}"
             else
               echo "Skipped ${key} (no secret)"

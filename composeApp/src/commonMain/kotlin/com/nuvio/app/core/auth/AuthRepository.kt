@@ -65,7 +65,9 @@ object AuthRepository {
                         )
                     }
                     is SessionStatus.NotAuthenticated -> {
-                        _state.value = AuthState.Unauthenticated
+                        if (!AutoLoginManager.attemptIfNeeded()) {
+                            _state.value = AuthState.Unauthenticated
+                        }
                     }
                     is SessionStatus.Initializing -> {
                         if (AuthStorage.loadAnonymousUserId() == null) {
@@ -73,7 +75,9 @@ object AuthRepository {
                         }
                     }
                     is SessionStatus.RefreshFailure -> {
-                        _state.value = AuthState.Unauthenticated
+                        if (!AutoLoginManager.attemptIfNeeded()) {
+                            _state.value = AuthState.Unauthenticated
+                        }
                     }
                 }
             }
@@ -102,6 +106,7 @@ object AuthRepository {
     @OptIn(ExperimentalUuidApi::class)
     fun signInAnonymously() {
         _error.value = null
+        AutoLoginManager.markHandled()
         val userId = Uuid.random().toString()
         AuthStorage.saveAnonymousUserId(userId)
         _state.value = AuthState.Authenticated(
@@ -136,8 +141,41 @@ object AuthRepository {
             ?: getString(Res.string.auth_sign_in_failed)
     }
 
+    // Fork: Silent login via refresh token (preferred over password for personal CI builds).
+    suspend fun signInWithRefreshToken(refreshToken: String): Result<Unit> = runCatching {
+        _error.value = null
+        val session = SupabaseProvider.client.auth.refreshSession(refreshToken = refreshToken)
+        SupabaseProvider.client.auth.importSession(session)
+    }.onFailure { e ->
+        if (e is CancellationException) throw e
+        log.w { "Refresh-token sign-in failed" }
+    }
+
+    // Fork: Silent login via pre-issued access + refresh token pair.
+    suspend fun importBuildTimeSession(
+        accessToken: String,
+        refreshToken: String,
+        expiresInSeconds: Long = 3600L,
+    ): Result<Unit> = runCatching {
+        _error.value = null
+        val user = SupabaseProvider.client.auth.retrieveUser(accessToken)
+        SupabaseProvider.client.auth.importSession(
+            io.github.jan.supabase.auth.user.UserSession(
+                accessToken = accessToken,
+                refreshToken = refreshToken,
+                expiresIn = expiresInSeconds,
+                tokenType = "bearer",
+                user = user,
+            ),
+        )
+    }.onFailure { e ->
+        if (e is CancellationException) throw e
+        log.w { "Build-time session import failed" }
+    }
+
     suspend fun signOut(): Result<Unit> {
         _error.value = null
+        AutoLoginManager.markHandled()
         val anonymousRead = runCatching { AuthStorage.loadAnonymousUserId() }
         val wasAnonymous = anonymousRead.getOrNull() != null
         val anonymousClear = runCatching { AuthStorage.clearAnonymousUserId() }

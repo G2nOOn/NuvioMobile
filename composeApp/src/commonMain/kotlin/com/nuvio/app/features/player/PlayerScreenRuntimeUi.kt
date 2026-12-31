@@ -385,6 +385,10 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             } else {
                 null
             },
+            onTelemetryToggle = {
+                bitrateBadgePinned = !bitrateBadgePinned
+                controlsActivityTick += 1
+            },
             onSourcesClick = if (activeVideoId != null) { { openSourcesPanel() } } else null,
             onEpisodesClick = if (isSeries) { { openEpisodesPanel() } } else null,
             onOpenInExternalPlayer = args.onOpenInExternalPlayer?.let { openExternal ->
@@ -465,6 +469,7 @@ private fun BoxScope.RenderPlaybackOverlays(
     p2pRebufferMessage: String?,
     p2pRebufferProgress: Float?,
 ) {
+    val isInPip = rememberIsInPictureInPicture()
     runtime.run {
         PlayerPlaybackOverlays(
             playerControlsLocked = playerControlsLocked,
@@ -535,6 +540,8 @@ private fun BoxScope.RenderPlaybackOverlays(
                 flushWatchProgress()
                 args.onBack()
             },
+            telemetryState = telemetryState,
+            showBitrateBadge = (controlsVisible || bitrateBadgePinned) && !playerControlsLocked && !isInPip,
         )
     }
 }
@@ -611,6 +618,11 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
             playerController?.configureIosVideoOutput(PlayerSettingsRepository.uiState.value)
         },
         onVideoSettingsModalDismissed = { showVideoSettingsModal = false },
+        showBitrateBadge = bitrateBadgePinned,
+        onToggleBitrateBadge = { enabled ->
+            bitrateBadgePinned = enabled
+            controlsActivityTick += 1
+        },
         showSourcesPanel = showSourcesPanel,
         sourceStreamsState = sourceStreamsState,
         contentTitle = title,

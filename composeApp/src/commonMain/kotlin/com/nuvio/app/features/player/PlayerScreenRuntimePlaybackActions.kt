@@ -28,6 +28,7 @@ internal fun PlayerScreenRuntime.updatePlaybackSnapshot(
     if (playbackKey != activePlaybackKey) return false
     playbackSnapshot = snapshot
     playbackSnapshotKey = playbackKey
+    telemetryState = telemetryThrottler.onSnapshot(snapshot)
     val targetPositionMs = scrubbingPositionMs ?: return true
     if (!isScrubbingTimeline && (
             !snapshot.isLoading || snapshot.isEnded ||
@@ -101,6 +102,8 @@ internal fun PlayerScreenRuntime.resetIdentityStateIfNeeded() {
         isUserExplicitAudioSelection = false
         isUserExplicitSubtitleSelection = false
         hasScannedTextTracksOnce = false
+        telemetryThrottler.reset()
+        telemetryState = PlayerTelemetryState()
     }
 
     val videoIdentity = "$identity:$activeVideoId:$activeSeasonNumber:$activeEpisodeNumber"

@@ -61,6 +61,8 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     onDismissNextEpisode: () -> Unit,
     errorMessage: String?,
     onDismissError: () -> Unit,
+    telemetryState: PlayerTelemetryState = PlayerTelemetryState(),
+    showBitrateBadge: Boolean = false,
 ) {
     AnimatedVisibility(
         visible = playerControlsLocked && lockedOverlayVisible,
@@ -103,6 +105,16 @@ internal fun BoxScope.PlayerPlaybackOverlays(
         modifier = Modifier
             .align(Alignment.Center)
             .padding(top = 58.dp),
+    )
+
+    PlayerTelemetryOverlay(
+        telemetry = telemetryState,
+        showBufferingBadge = initialLoadCompleted && errorMessage == null && !showOpeningOverlay,
+        showBitrateBadge = showBitrateBadge && initialLoadCompleted && errorMessage == null && !showOpeningOverlay,
+        horizontalSafePadding = horizontalSafePadding,
+        horizontalPadding = metrics.horizontalPadding,
+        // Placed below the top action toolbar so badges never overlap close/lock/settings buttons.
+        topBadgeOffset = if (controlsVisible) metrics.headerIconSize + 28.dp else (metrics.verticalPadding / 2).coerceAtLeast(12.dp),
     )
 
     PlayerGestureOverlay(

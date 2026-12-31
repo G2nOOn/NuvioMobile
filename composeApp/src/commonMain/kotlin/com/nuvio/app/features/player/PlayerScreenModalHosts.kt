@@ -48,6 +48,8 @@ internal fun PlayerScreenModalHosts(
     playerSettings: PlayerSettingsUiState,
     onVideoSettingsChanged: () -> Unit,
     onVideoSettingsModalDismissed: () -> Unit,
+    showBitrateBadge: Boolean = false,
+    onToggleBitrateBadge: ((Boolean) -> Unit)? = null,
     showSourcesPanel: Boolean,
     sourceStreamsState: StreamsUiState,
     contentTitle: String,
@@ -152,6 +154,8 @@ internal fun PlayerScreenModalHosts(
         settings = playerSettings,
         onSettingsChanged = onVideoSettingsChanged,
         onDismiss = onVideoSettingsModalDismissed,
+        showBitrateBadge = showBitrateBadge,
+        onToggleBitrateBadge = onToggleBitrateBadge,
     )
 
     PlayerSourcesPanel(

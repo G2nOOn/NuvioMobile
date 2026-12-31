@@ -226,6 +226,10 @@ data class PlayerPlaybackSnapshot(
     val playbackSpeed: Float = 1f,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
+    // Fork: Real buffering and adaptive bitrate telemetry from the native player engine.
+    val bitrateBps: Long = 0L,
+    val isBuffering: Boolean = false,
+    val bufferPercent: Int = -1,
 )
 
 data class PlayerNowPlayingInfo(

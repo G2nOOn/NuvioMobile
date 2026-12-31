@@ -2354,4 +2354,9 @@
     <string name="compose_player_show_remaining_time">Show remaining time</string>
     <string name="compose_player_brightness">Brightness</string>
     <string name="compose_player_volume">Volume</string>
+    <string name="player_buffering_label">Buffering…</string>
+    <string name="player_buffering_percent">Buffering · %1$d%%</string>
+    <string name="player_action_toggle_bitrate">Toggle bitrate badge</string>
+    <string name="player_video_settings_bitrate_badge">Show live bitrate badge</string>
+    <string name="player_video_settings_bitrate_badge_desc">Keep the adaptive bitrate indicator visible during playback.</string>
 </resources>

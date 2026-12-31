@@ -51,6 +51,8 @@ internal fun IosVideoSettingsModal(
     settings: PlayerSettingsUiState,
     onSettingsChanged: () -> Unit,
     onDismiss: () -> Unit,
+    showBitrateBadge: Boolean = false,
+    onToggleBitrateBadge: ((Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     PlayerSidePanel(
@@ -87,6 +89,15 @@ internal fun IosVideoSettingsModal(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                if (onToggleBitrateBadge != null) {
+                    ToggleRow(
+                        title = stringResource(nuvio.composeapp.generated.resources.Res.string.player_video_settings_bitrate_badge),
+                        description = stringResource(nuvio.composeapp.generated.resources.Res.string.player_video_settings_bitrate_badge_desc),
+                        checked = showBitrateBadge,
+                        onCheckedChange = onToggleBitrateBadge,
+                    )
+                }
+
                 OptionGroup(
                     title = stringResource(Res.string.player_video_settings_output_preset),
                     options = IosVideoOutputPreset.entries,

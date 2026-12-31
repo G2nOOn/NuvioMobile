@@ -331,6 +331,9 @@ actual fun PlatformPlayerSurface(
                 positionMs = bridge.getPositionMs(),
                 bufferedPositionMs = bridge.getBufferedMs(),
                 playbackSpeed = bridge.getPlaybackSpeed(),
+                bitrateBps = bridge.getVideoBitrateBps(),
+                isBuffering = bridge.getIsBuffering(),
+                bufferPercent = bridge.getBufferPercent(),
             )
             latestOnSnapshot.value(snapshot)
             val errorMessage = bridge.getErrorMessage().ifBlank { null }

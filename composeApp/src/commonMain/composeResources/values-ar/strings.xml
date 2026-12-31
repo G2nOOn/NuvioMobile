@@ -2123,4 +2123,9 @@
     <string name="layout_ratings_show">إظهار</string>
     <string name="layout_ratings_hide">إخفاء</string>
     <string name="layout_ratings_hide_unwatched">إخفاء ما لم يُشاهد</string>
+    <string name="player_buffering_label">جارٍ التحميل…</string>
+    <string name="player_buffering_percent">جارٍ التحميل · %1$d%%</string>
+    <string name="player_action_toggle_bitrate">إظهار/إخفاء معدل البت</string>
+    <string name="player_video_settings_bitrate_badge">إظهار شارة معدل البت</string>
+    <string name="player_video_settings_bitrate_badge_desc">إبقاء مؤشر معدل البت المباشر ظاهرًا أثناء التشغيل.</string>
 </resources>

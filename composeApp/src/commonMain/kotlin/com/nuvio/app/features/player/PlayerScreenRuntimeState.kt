@@ -211,4 +211,9 @@ internal class PlayerScreenRuntime(
     var lastSyncedSettingsResizeMode: PlayerResizeMode? = null
     var lastResetPlaybackIdentity: PlaybackKey? = null
     var lastResetVideoIdentity: String? = null
+
+    // Fork: Real buffering and adaptive bitrate telemetry state (throttled every 1.25s).
+    val telemetryThrottler = PlayerTelemetryThrottler()
+    var telemetryState by mutableStateOf(PlayerTelemetryState())
+    var bitrateBadgePinned by mutableStateOf(false)
 }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Icon
@@ -97,6 +98,7 @@ internal fun PlayerControlActions(
     onVideoSettingsClick: (() -> Unit)?,
     onOpenInExternalPlayer: (() -> Unit)?,
     onSubmitIntroClick: (() -> Unit)?,
+    onTelemetryToggle: (() -> Unit)? = null,
     onInteraction: () -> Unit,
 ) {
     val actions = listOfNotNull(
@@ -144,6 +146,12 @@ internal fun PlayerControlActions(
             PlayerControlAction(
                 stringResource(Res.string.player_action_video_settings), it,
                 icon = Icons.Rounded.Build,
+            )
+        },
+        onTelemetryToggle?.let {
+            PlayerControlAction(
+                stringResource(Res.string.player_action_toggle_bitrate), it,
+                icon = Icons.Rounded.NetworkCheck,
             )
         },
         onSubmitIntroClick?.let {
